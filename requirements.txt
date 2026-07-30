@@ -1,0 +1,2 @@
+npython-binance
+python-dotenv
