@@ -1,22 +1,24 @@
-from binance.client import Client
-from dotenv import load_dotenv
-import os
+"""Quick Spot Testnet & USD-M Futures Testnet connectivity check."""
 
-load_dotenv()
+from config.settings import AccountMode, MarketType, get_settings
+from database.db import get_db
+from exchange.factory import get_exchange_adapter
 
-API_KEY = os.getenv("API_KEY")
-API_SECRET = os.getenv("API_SECRET")
 
-print("API Key loaded:", API_KEY is not None)
-print("Secret loaded:", API_SECRET is not None)
+def main() -> None:
+    settings = get_settings()
+    db = get_db()
+    for mode, market in (
+        (AccountMode.SPOT_TESTNET, MarketType.SPOT),
+        (AccountMode.FUTURES_TESTNET, MarketType.FUTURES),
+    ):
+        try:
+            adapter = get_exchange_adapter(mode, market, db=db, settings=settings)
+            adapter.ping()
+            print(f"OK: {mode.value} ({adapter.base_url}) connected")
+        except Exception as exc:
+            print(f"WARN: {mode.value} check skipped/failed: {exc}")
 
-client = Client(API_KEY, API_SECRET)
 
-try:
-    account = client.get_account()
-    print("✅ API KEY IS WORKING")
-    print("Account status:", account["accountType"])
-
-except Exception as e:
-    print("❌ API KEY FAILED")
-    print(e)
+if __name__ == "__main__":
+    main()

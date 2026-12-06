@@ -1,23 +1,20 @@
-from binance.client import Client
-from dotenv import load_dotenv
-import os
+"""Check account balances for Paper (default) or configured Testnet mode."""
 
-load_dotenv()
+from config.settings import AccountMode, MarketType, get_settings
+from database.db import get_db
+from exchange.factory import get_exchange_adapter
 
-client = Client(
-    os.getenv("API_KEY"),
-    os.getenv("API_SECRET")
-)
 
-account = client.get_account()
+def main() -> None:
+    settings = get_settings()
+    mode = settings.default_account_mode
+    market = MarketType.SPOT if mode == AccountMode.SPOT_TESTNET else MarketType.FUTURES
+    adapter = get_exchange_adapter(mode, market, db=get_db(), settings=settings)
+    info = adapter.get_account_info()
+    print(f"Connected: {info['account_type']} ({info['endpoint']})")
+    for coin in info.get("balances", []):
+        print(coin["asset"], "Free:", coin["free"], "Locked:", coin["locked"])
 
-print("Account connected ✅")
 
-for coin in account["balances"]:
-    print(
-        coin["asset"],
-        "Free:",
-        coin["free"],
-        "Locked:",
-        coin["locked"]
-    )
+if __name__ == "__main__":
+    main()

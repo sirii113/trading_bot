@@ -1,9 +1,12 @@
-import os
-from dotenv import load_dotenv
+"""Compatibility wrapper around config.logging_config and config.settings."""
 
-load_dotenv()
+from config.logging_config import configure_logging
+from config.settings import get_settings
 
-API_KEY = os.getenv("API_KEY")
-API_SECRET = os.getenv("API_SECRET")
+_settings = get_settings()
+API_KEY = _settings.futures_testnet_api_key
+API_SECRET = _settings.futures_testnet_api_secret
+TESTNET = True
+SYMBOL = _settings.default_symbol
 
-SYMBOL = "BTCUSDT"
+__all__ = ["API_KEY", "API_SECRET", "SYMBOL", "TESTNET", "configure_logging"]
